@@ -44,10 +44,10 @@ Como se puede comprobar, sin ningún atributo adicional, aumentar la profundidad
 Las funciones de puntos_centro, perdida_max y hacer_recompensa del fichero mcts.py son las funciones que componen la heurística para este experimento. Los modelos que se han usado son estos:
 
 "mcts": lambda: MCTS(),
-"mcts-heur-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(1.0, 1.0)),
-"mcts-heur-p4": lambda: MCTS(profundidad=4, recompensa=hacer_recompensa(1.0, 1.0)),
-"mcts-centro-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(1.0, 0.0)),
-"mcts-expuesto-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0)),
+"mcts-heur-p0": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(1.0, 1.0)),
+"mcts-heur-p4": lambda: MCTS_heur(profundidad=4, recompensa=hacer_recompensa(1.0, 1.0)),
+"mcts-centro-p0": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(1.0, 0.0)),
+"mcts-expuesto-p0": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0)),
 "ab2": lambda: Minimax(profundidad=2),
 
 y los resultados que han salido son los siguientes:
@@ -67,6 +67,26 @@ mcts-expuesto-p0        100% ±0 (64-0-0)       92% ±6 (57-4-3)        2% ±2 (
 ab2                      98% ±3 (61-3-0)      100% ±0 (64-0-0)     50% ±10 (22-20-22)        83% ±5
 
 Como se puede ver en los resultados de la simulación, no hay una mejora real con ninguno de los modelos, siendo que el que mejores resultados tiene es mcts-expuesto-p0, pero está dentro de lo que se consideraría ruido, aunque eso sería mirando el total, ya que, si se miran las partidas contra los oponentes de forma individual, se puede observar que mcts-expuesto-p0 gana mucho más y de forma más consistente, contra el rival Voraz, por lo que sí que hay una mejoría en ese apartado, aunque luego todos pierdan contra AlfaBeta2. La partida que gana mcts-centro-p0 seguramente sea suerte y nada a tener en cuenta.
+
+El siguiente y último experimento que se ha hecho con la heurística ha sido añadir que tenga en cuenta que, a medida que avanzan los peones, se van haciendo cada vez más valiosos, pues están más cerca de coronar y convertirse en damas, haciendo además que cuantas menos piezas queden en el tablero se tenga en cuenta también y aumente el valor de cada peón progresivamente. Los resultados de los diferentes experimentos han sido los siguientes:
+
+Estos han sido los modelos a probar:
+    "mcts-p0": lambda: MCTS(profundidad=0),
+    "mcts-expuesto-p0": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0, 0.0)),
+    "mcts-peones-p0": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(0.0, 0.0, 1.0)),
+    "mcts-peones-expuestos": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0, 1.0)),
+    "mcts-heur": lambda: MCTS_heur(profundidad=0, recompensa=hacer_recompensa(1.0, 1.0, 1.0)),
+    "ab2": lambda: Minimax(profundidad=2),
+
+Y estos los resultados:
+mcts-p0                       97% ±4 (61-2-1)       88% ±7 (52-8-4)        2% ±3 (0-3-61)        62% ±7
+mcts-expuesto-p0              99% ±2 (63-1-0)       91% ±7 (56-4-4)        4% ±5 (2-1-61)        65% ±7
+mcts-peones-p0                98% ±2 (62-2-0)       91% ±6 (55-7-2)        2% ±3 (0-3-61)        64% ±7
+mcts-peones-expuestos        100% ±0 (64-0-0)       88% ±7 (52-8-4)        4% ±5 (2-1-61)        64% ±7
+mcts-heur                    100% ±0 (64-0-0)      76% ±9 (42-13-9)        1% ±2 (0-1-63)        59% ±7
+ab2                           99% ±2 (63-1-0)       99% ±2 (63-1-0)     48% ±10 (21-20-23)        82%±5
+
+"mcts-p0" se ha usado como modelo de referencia sin heurística, para tener un benchmark de si se han producido mejoras al introducir la heurística o no. Viendo los resultados, ninguna de las heurísticas añadidas (material expuesto, centro, peones pasados y sus combinaciones) produjo una mejora detectable frente a mcts-p0 contra Voraz (diferencias acumuladas entre -7 y +3 puntos, con errores típicos de ~3 puntos). Contra AlfaBeta2 todas puntúan entre el 1% y el 7%. Con el tamaño de muestra empleado no pueden descartarse efectos menores de 5 puntos, y la heurística de peones apenas se ejercita en partidas que parten de aperturas. Sin embargo, se opta por adoptar mcts-expuesto-p0 como versión final. Aunque ninguna heurística mostró una mejora estadísticamente detectable frente a mcts-p0 (+3 puntos acumulados contra Voraz, con un error típico de ~3), esta es la única con una justificación previa sólida (evitar piezas expuestas), la más simple, y nunca quedó claramente por debajo de la base. La elección se basa en ese criterio y no en una ventaja demostrada.
 
 Para elegir los mejores parámetros de MCTSRivales se han hecho las siguientes pruebas:
 Para elegir el mejor c se han puesto los siguientes casos: 
