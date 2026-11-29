@@ -1,5 +1,10 @@
 MCTS: 
-las siguientes pruebas se han realizado todas con un tiempo por jugada de 0.3 y las iteraciones por defecto con los siguientes modelos:
+Para todas las pruebas se han utilizado los siguientes rivales:
+    "Aleatorio": lambda: Aleatorio(),
+    "Voraz": lambda: Voraz(),
+    "AlfaBeta2": lambda: AlfaBeta(2)
+
+Las siguientes pruebas se han realizado todas con un tiempo por jugada de 0.3 y las iteraciones por defecto con los siguientes modelos:
 
 "mcts": lambda: MCTS(),
 "mcts-c03": lambda: MCTS(c=0.3),
@@ -88,6 +93,8 @@ ab2                           99% ±2 (63-1-0)       99% ±2 (63-1-0)     48% ±
 
 "mcts-p0" se ha usado como modelo de referencia sin heurística, para tener un benchmark de si se han producido mejoras al introducir la heurística o no. Viendo los resultados, ninguna de las heurísticas añadidas (material expuesto, centro, peones pasados y sus combinaciones) produjo una mejora detectable frente a mcts-p0 contra Voraz (diferencias acumuladas entre -7 y +3 puntos, con errores típicos de ~3 puntos). Contra AlfaBeta2 todas puntúan entre el 1% y el 7%. Con el tamaño de muestra empleado no pueden descartarse efectos menores de 5 puntos, y la heurística de peones apenas se ejercita en partidas que parten de aperturas. Sin embargo, se opta por adoptar mcts-expuesto-p0 como versión final. Aunque ninguna heurística mostró una mejora estadísticamente detectable frente a mcts-p0 (+3 puntos acumulados contra Voraz, con un error típico de ~3), esta es la única con una justificación previa sólida (evitar piezas expuestas), la más simple, y nunca quedó claramente por debajo de la base. La elección se basa en ese criterio y no en una ventaja demostrada.
 
+MCTSRivales:
+Esta versión considera que el rival va a elegir la jugada que menos beneficie al jugador, por lo que debería hacer estimaciones más realistas a la hora de elegir los próximos movimientos.
 Para elegir los mejores parámetros de MCTSRivales se han hecho las siguientes pruebas:
 Para elegir el mejor c se han puesto los siguientes casos: 
     "riv-c03": lambda: MCTSRivales(c=0.3, profundidad=0),
@@ -118,6 +125,8 @@ riv-p4         98% ±2 (62-2-0)       95% ±5 (59-3-2)        2% ±2 (0-2-62)   
 riv-p6         99% ±2 (63-1-0)       94% ±6 (59-2-3)        2% ±2 (0-2-62)        65% ±7
 riv-p8         99% ±2 (63-1-0)       89% ±7 (55-4-5)        2% ±3 (1-1-62)        64% ±7
 
+El que mejor resultado ha dado ha sido la profundidad 0, por lo que las próximas pruebas se harán con esta profundidad.
+
 Por ultimo se han probado las recompensas:
 
     "riv-material": lambda: MCTSRivales(c=0.3, profundidad=0),
@@ -131,6 +140,8 @@ riv-centro           98% ±2 (62-2-0)      89% ±5 (50-14-0)        6% ±5 (2-4-
 riv-expuesto         99% ±2 (63-1-0)       95% ±5 (58-5-1)     26% ±10 (12-9-43)        73% ±6
 riv-ambas            99% ±2 (63-1-0)       97% ±3 (60-4-0)      23% ±9 (7-15-42)        73% ±6
 
+Finalmente nos quedamos con riv-expuesto.
+
 Para comparar con la version anterior:
     "mcts-expuesto-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0)),
     "riv-expuesto": lambda: MCTSRivales(c=0.3, profundidad=0, recompensa=hacer_recompensa(0.0, 1.0))
@@ -139,9 +150,11 @@ Resultado:
 mcts-expuesto-p0         98% ±2 (62-2-0)       91% ±7 (57-3-4)        8% ±6 (2-6-56)        66% ±7
 riv-expuesto               98% ±2 (62-2-0)      100% ±0 (64-0-0)      18% ±8 (6-11-47)        72% ±6
 
-La segunda version es mejor por lo que las siguientes clases heredaran de esta.
+La versión con los rivales ha dado un mejor resultado, sobre todo con el rival más duro, por lo que las próximas clases implementadas heredarán de esta.
 
 MCTSTiempo:
+Esta clase está implementada para ahorrar tiempo de selección, permitiendo así seleccionar una solución más rápidamente para el concurso y eliminando ruido de la selección.
+
 Para probar la c se usaron los siguientes casos:
     "tiempo-c03": lambda: MCTSTiempo(c=0.3),
     "tiempo-c05": lambda: MCTSTiempo(c=0.5),
@@ -153,6 +166,8 @@ tiempo-c03         99% ±2 (63-1-0)     72% ±10 (39-14-11)        1% ±2 (0-1-6
 tiempo-c05        100% ±0 (64-0-0)      81% ±8 (46-12-6)        3% ±4 (1-2-61)        61% ±7
 tiempo-c07        100% ±0 (64-0-0)       88% ±7 (54-5-5)        5% ±5 (2-3-59)        65% ±7
 tiempo-c10         99% ±2 (63-1-0)     62% ±11 (33-13-18)        2% ±3 (1-0-63)        54% ±7
+
+Finalmente nos quedamos con c=0.7.
 
 Para probar la profundidad se usaron los siguientes casos:
     "tiempo-p0": lambda: MCTSTiempo(c=0.7, profundidad=0),
@@ -175,6 +190,8 @@ tiempo-p5         99% ±2 (63-1-0)       93% ±6 (58-3-3)        5% ±5 (2-2-60)
 tiempo-p6         98% ±3 (62-1-1)       92% ±6 (56-6-2)        2% ±3 (1-0-63)        64% ±7
 tiempo-p7         99% ±2 (63-1-0)       92% ±6 (56-6-2)        2% ±3 (0-3-61)        65% ±7
 
+Como en versiones anteriores, la profundidad que mejores resultados ha sacado es 0.
+
 Por ultimo se han comprobado las recompensas:
     "tiempo-material": lambda: MCTSTiempo(c=0.3, profundidad=0),
     "tiempo-centro": lambda: MCTSTiempo(c=0.3, profundidad=0, recompensa=hacer_recompensa(1.0, 0.0)),
@@ -187,16 +204,14 @@ tiempo-centro          100% ±0 (64-0-0)       95% ±4 (58-6-0)     34% ±11 (16
 tiempo-expuesto         98% ±2 (62-2-0)       96% ±4 (60-3-1)      27% ±9 (10-14-40)        74% ±6
 tiempo-ambas           100% ±0 (64-0-0)       99% ±2 (63-1-0)       20% ±9 (8-9-47)        73% ±6
 
-Para comparar con las versiones anteriores usamos tanto tiempo-material como tiempo-centro
+Para comparar con las versiones anteriores usamos tanto tiempo-material como tiempo-centro ya que han conseguido resultados parecidos.
     "tiempo-material": lambda: MCTSTiempo(c=0.3, profundidad=0),
     "tiempo-centro": lambda: MCTSTiempo(c=0.3, profundidad=0, recompensa=hacer_recompensa(1.0, 0.0)),
-    "mcts-expuesto-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0)),
     "riv-expuesto": lambda: MCTSRivales(c=0.3, profundidad=0, recompensa=hacer_recompensa(0.0, 1.0))
 
 Han dado los siguientes resultados:
 tiempo-material          98% ±2 (62-2-0)      100% ±0 (64-0-0)     45% ±11 (22-14-28)        81% ±5
 tiempo-centro            98% ±2 (62-2-0)       98% ±3 (61-3-0)     33% ±10 (15-12-37)        76% ±6
-mcts-expuesto-p0         99% ±2 (63-1-0)       95% ±5 (60-2-2)        9% ±6 (2-7-55)        68% ±7
 riv-expuesto            100% ±0 (64-0-0)       98% ±2 (62-2-0)      27% ±9 (8-18-38)        75% ±
 
-Finalmente nos quedamos con tiempo-material.
+El que mejores resultados ha obtenido ha sido tiempo-material, sobre todo con el rival más complicado.
