@@ -3,8 +3,8 @@
 import chess
 
 from ajedrez.ventana import Humano, ver
-from grupoYY.mcts import MCTS
-from grupoYY.minimax import Minimax
+from grupoAPF_DGR_JPC_SBV.mcts import MCTS
+from grupoAPF_DGR_JPC_SBV.minimax import Minimax
 
 COLOR = chess.WHITE     # el vuestro
 TIEMPO = 2.0            # lo que piensa el MCTS (Minimax mira su profundidad, tarde lo que tarde)

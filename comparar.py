@@ -11,8 +11,8 @@ from concurrent.futures import ProcessPoolExecutor
 import chess
 
 from ajedrez import AlfaBeta, Aleatorio, Voraz, jugar, puntos
-from grupoYY.mcts import MCTS, hacer_recompensa
-from grupoYY.minimax import Minimax
+from grupoAPF_DGR_JPC_SBV.mcts import MCTS, hacer_recompensa
+from grupoAPF_DGR_JPC_SBV.minimax import Minimax
 
 # Cada versión, con un nombre corto. Una función que crea el jugador (por eso el lambda).
 # Para probar un parámetro, la misma clase con otro valor; para probar una heurística, la vuestra:

@@ -6,4 +6,4 @@ from .minimax import Minimax
 def jugador():
     """La versión que entregáis como la vuestra: sin argumentos, y con el nombre de vuestro grupo.
     Puede ser un MCTS, un Minimax o lo vuestro: lo que mejor os haya ido en comparar.py."""
-    return MCTS(nombre="grupoYY")
+    return MCTS(nombre="grupoAPF_DGR_JPC_SBV")
