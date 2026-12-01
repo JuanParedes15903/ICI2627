@@ -90,6 +90,55 @@ La v10 gastando más reloj. Si queda reloj de sobra para lo que puede durar la p
 - **Gestionar el tiempo, azul (MinimaxV10 y MinimaxV10b)**. La v9 se queda sin reloj en 14 de 96 partidas y la v8 en 23, y hacen 37 y 60 jugadas de más de 1,5 veces su tiempo, que solo se salvan por los 0,05 s de margen. La v10 lleva el reloj en atributos y reparte un presupuesto por jugada (más con el rey o piezas en peligro, menos en el final, al instante con una sola jugada legal, y menos con una captura que gana material o si el rival juega la respuesta prevista): nunca se queda sin reloj ni pasa de 1,5 veces, pero solo gasta 27 s y queda en ≈1510 Elo, con un 41 % contra la v9 (48 partidas). La v10b gasta más (32 s, nunca más de 1,35 s por jugada): ≈1529 Elo, tampoco se queda sin reloj ni pasa de 1,5 veces, y le gana a la v9 el 56 % y a la v10 el 59 % (48 partidas cada una).
 - **Vuestra heurística, violeta (MinimaxV7 y MinimaxV7b)**. La v7 suma 6 términos con 18 parámetros (centro, enroque, peones, columnas, piezas y rey): ≈1319 frente a ≈1286 sin heurística (v6b), cuando la del centro de la guía no aportaba nada. La v7b añade las amenazas (piezas atacadas y mal defendidas) y sube a ≈1529.
 
+
+| Modelo | SF2000 | Sunfish | SF1600 | SF1320 | AB3 | AB2 | G-E-P | Total | Elo |
+|---|---:|---:|---:|---:|---:|---:|:---:|---:|---:|
+| Stockfish2000 | — | 88 % | 78 % | 94 % | 100 % | 100 % | 72-3-5 | 92 % | 2000 |
+| Sunfish | 12 % | — | 31 % | 75 % | 100 % | 100 % | 49-4-27 | 64 % | ≈1651 |
+| Stockfish1600 | 22 % | 69 % | — | 75 % | 94 % | 97 % | 53-8-19 | 71 % | 1600 |
+| v8 | 19 % | 47 % | 28 % | 84 % | 100 % | 100 % | 57-7-32 | 63 % | ≈1592 |
+| v9b | 22 % | 44 % | 31 % | 78 % | 100 % | 100 % | 56-8-32 | 62 % | ≈1586 |
+| v9 | 6 % | 50 % | 38 % | 75 % | 100 % | 100 % | 55-8-33 | 61 % | ≈1573 |
+| v10b | 12 % | 16 % | 31 % | 88 % | 100 % | 100 % | 53-5-38 | 58 % | ≈1529 |
+| v7b | 6 % | 25 % | 41 % | 75 % | 100 % | 100 % | 53-5-38 | 58 % | ≈1529 |
+| v10 | 9 % | 19 % | 34 % | 75 % | 100 % | 100 % | 52-4-40 | 56 % | ≈1510 |
+| Stockfish1320 | 6 % | 25 % | 25 % | — | 84 % | 97 % | 35-6-39 | 48 % | 1320 |
+| v7 | 6 % | 9 % | 6 % | 31 % | 91 % | 100 % | 36-6-54 | 41 % | ≈1319 |
+| v6b | 6 % | 0 % | 9 % | 47 % | 66 % | 100 % | 31-11-54 | 38 % | ≈1286 |
+| v6 | 6 % | 0 % | 16 % | 47 % | 59 % | 88 % | 24-21-51 | 36 % | ≈1260 |
+| v5b | 6 % | 3 % | 6 % | 28 % | 69 % | 75 % | 18-24-54 | 31 % | ≈1200 |
+| v5 | 0 % | 3 % | 9 % | 31 % | 62 % | 81 % | 16-28-52 | 31 % | ≈1200 |
+| v2-p3 | 3 % | 0 % | 6 % | 25 % | 56 % | 88 % | 22-13-61 | 30 % | ≈1180 |
+| v4-p4 | 3 % | 0 % | 6 % | 28 % | 62 % | 75 % | 15-26-55 | 29 % | ≈1173 |
+| AlfaBeta3 | 0 % | 0 % | 6 % | 16 % | — | 97 % | 16-6-58 | 24 % | ≈1130 |
+| v4-p3 | 3 % | 0 % | 9 % | 12 % | 44 % | 81 % | 13-22-61 | 25 % | ≈1117 |
+| v3-p3 | 0 % | 0 % | 3 % | 16 % | 44 % | 81 % | 14-18-64 | 24 % | ≈1102 |
+| v3-p4 | 0 % | 0 % | 6 % | 25 % | 50 % | 59 % | 7-31-58 | 23 % | ≈1095 |
+| v1-p3 | 0 % | 0 % | 0 % | 16 % | 41 % | 84 % | 20-5-71 | 23 % | ≈1095 |
+| AlfaBeta2 | 0 % | 0 % | 3 % | 3 % | 3 % | — | 0-3-77 | 2 % | ≈914 |
+| v1-p2 | 0 % | 0 % | 3 % | 0 % | 6 % | 53 % | 5-10-81 | 10 % | ≈887 |
+| v2-p2 | 0 % | 0 % | 3 % | 3 % | 0 % | 28 % | 2-7-87 | 6 % | ≈783 |
+| v3-p2 | 0 % | 0 % | 3 % | 0 % | 0 % | 22 % | 0-9-87 | 5 % | ≈755 |
+
+## Tiempo con el reloj de 60 s
+
+| Modelo | Tiempo medio por jugada | Reloj gastado | Sin reloj | Jugadas de más de 1,5× (sin margen) | Derrotas por tiempo | Jugada más larga | Profundidad |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v8 | 0,89 s | 37,8 s | 23 de 96 (jugada 57) | 60 | 0 | 1,36 s | 3,62 |
+| v9b | 0,92 s | 35,9 s | 12 de 96 | 18 | 0 | 1,33 s | 3,64 |
+| v9 | 0,93 s | 36,9 s | 14 de 96 | 37 | 0 | 1,35 s | 3,58 |
+| v10b | 0,84 s | 32,2 s | 0 | 0 | 0 | 1,35 s | 3,34 |
+| v7b | 0,95 s | 40,4 s | 23 de 96 | 25 | 0 | 1,36 s | 3,71 |
+| v10 | 0,69 s | 27,0 s | 0 | 0 | 0 | 1,34 s | 3,15 |
+| v7 | 0,98 s | 40,6 s | 22 de 96 | 20 | 0 | 1,37 s | 3,76 |
+| v6b | 0,86 s | 39,7 s | 20 de 96 | 6 | 0 | 1,33 s | 4,28 |
+| v5b | 0,92 s | 38,1 s | 11 de 96 | 6 | 0 | 1,33 s | 4,28 |
+| v5 | 0,42 s | 17,8 s | 0 | 0 | 0 | 0,82 s | 3,94 |
+| v3-p4 | 0,40 s | 14,6 s | 0 | 9 | 8 | 2,25 s | fija |
+| v4-p4 | 0,35 s | 13,5 s | 0 | 0 | 0 | 1,41 s | fija |
+| v1/v2/v3 a p2–p3 y v4-p3 | 0,01–0,33 s | 0,3–12 s | 0 | 0 | 0 | ≤1,07 s | fija |
+
+
 # MCTS 
 Para todas las pruebas se han utilizado los siguientes rivales:
     "Aleatorio": lambda: Aleatorio(),
