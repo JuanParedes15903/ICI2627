@@ -122,21 +122,23 @@ La v10 gastando más reloj. Si queda reloj de sobra para lo que puede durar la p
 
 ## Tiempo con el reloj de 60 s
 
-| Modelo | Tiempo medio por jugada | Reloj gastado | Sin reloj | Jugadas de más de 1,5× (sin margen) | Derrotas por tiempo | Jugada más larga | Profundidad |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| v8 | 0,89 s | 37,8 s | 23 de 96 (jugada 57) | 60 | 0 | 1,36 s | 3,62 |
-| v9b | 0,92 s | 35,9 s | 12 de 96 | 18 | 0 | 1,33 s | 3,64 |
-| v9 | 0,93 s | 36,9 s | 14 de 96 | 37 | 0 | 1,35 s | 3,58 |
-| v10b | 0,84 s | 32,2 s | 0 | 0 | 0 | 1,35 s | 3,34 |
-| v7b | 0,95 s | 40,4 s | 23 de 96 | 25 | 0 | 1,36 s | 3,71 |
-| v10 | 0,69 s | 27,0 s | 0 | 0 | 0 | 1,34 s | 3,15 |
-| v7 | 0,98 s | 40,6 s | 22 de 96 | 20 | 0 | 1,37 s | 3,76 |
-| v6b | 0,86 s | 39,7 s | 20 de 96 | 6 | 0 | 1,33 s | 4,28 |
-| v5b | 0,92 s | 38,1 s | 11 de 96 | 6 | 0 | 1,33 s | 4,28 |
-| v5 | 0,42 s | 17,8 s | 0 | 0 | 0 | 0,82 s | 3,94 |
-| v3-p4 | 0,40 s | 14,6 s | 0 | 9 | 8 | 2,25 s | fija |
-| v4-p4 | 0,35 s | 13,5 s | 0 | 0 | 0 | 1,41 s | fija |
-| v1/v2/v3 a p2–p3 y v4-p3 | 0,01–0,33 s | 0,3–12 s | 0 | 0 | 0 | ≤1,07 s | fija |
+| Modelo | Tiempo medio por jugada | Reloj gastado (media) | Reloj gastado (máximo en una partida) | Cuántas partidas se queda sin reloj | Jugadas de más de 1,5× (sin margen) | Derrotas por tiempo | Jugada más larga | Profundidad |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v8 | 0,89 s | 37,8 s | 62,8 s | 23/96 | 60 | 0 | 1,36 s | 3,62 |
+| v9b | 0,92 s | 35,9 s | 62,6 s | 12/96 | 18 | 0 | 1,33 s | 3,64 |
+| v9 | 0,93 s | 36,9 s | 62,8 s | 14/96 | 37 | 0 | 1,35 s | 3,58 |
+| v10b | 0,84 s | 32,2 s | 56,8 s | 0/96 | 0 | 0 | 1,35 s | 3,34 |
+| v7b | 0,95 s | 40,4 s | 63,1 s | 23/96 | 25 | 0 | 1,36 s | 3,71 |
+| v10 | 0,69 s | 27,0 s | 52,9 s | 0/96 | 0 | 0 | 1,34 s | 3,15 |
+| v7 | 0,98 s | 40,6 s | 62,9 s | 22/96 | 20 | 0 | 1,37 s | 3,76 |
+| v6b | 0,86 s | 39,7 s | 62,3 s | 20/96 | 6 | 0 | 1,33 s | 4,28 |
+| v5b | 0,92 s | 38,1 s | 62,3 s | 11/96 | 6 | 0 | 1,33 s | 4,28 |
+| v5 | 0,42 s | 17,8 s | 51,2 s | 0/96 | 0 | 0 | 0,82 s | 3,94 |
+| v3-p4 | 0,40 s | 14,6 s | 32,9 s | 0/96 | 9 | 8 | 2,25 s | fija |
+| v4-p4 | 0,35 s | 13,5 s | 37,0 s | 0/96 | 0 | 0 | 1,41 s | fija |
+| v1/v2/v3 a p2–p3 y v4-p3 | 0,01–0,33 s | 0,3–12 s | ≤34,4 s | 0/96 | 0 | 0 | ≤1,07 s | fija |
+
+Cuántas partidas se queda sin reloj: las partidas en las que se le acaba el reloj de 60 s. Con un reloj de ajedrez normal las perdería; en el concurso sigue jugando con 0,05 s por jugada. Por eso el máximo gastado puede pasar de 60 s.
 
 
 # MCTS 
