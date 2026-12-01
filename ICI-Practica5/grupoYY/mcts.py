@@ -125,3 +125,55 @@ class MCTS:
         self.iteraciones_hechas = n
         return max(raiz.hijos, key=lambda h: h.visitas).jugada   # el más visitado
 
+class MCTS_heur:
+    """El jugador. `c` es la constante de exploración, `profundidad` el corte de la simulación,
+    `recompensa` la heurística, e `iteraciones`, si no es None, sustituye al reloj (para las pruebas)."""
+
+    def __init__(self, nombre="grupoYY", c=1.4, profundidad=10, iteraciones=None, recompensa=recompensa):
+        self.nombre = nombre
+        self.c = c
+        self.profundidad = profundidad
+        self.iteraciones = iteraciones
+        self.recompensa = recompensa    # la heurística: otra función con la misma forma, para probar la vuestra
+        self.estadisticas = []      # (jugada, visitas, valor medio) de la raíz: la ventana las pinta
+
+    # Las cuatro fases, como métodos. Una versión nueva hereda de MCTS y redefine sólo la que cambia:
+    #     class MCTSCapturas(MCTS):
+    #         def simular(self, tablero): ...
+    def seleccionar(self, nodo):
+        return seleccionar(nodo, self.c)
+
+    def expandir(self, nodo, tablero):
+        return expandir(nodo, tablero)
+
+    def simular(self, tablero):
+        return simular(tablero, self.profundidad, self.yo, self.recompensa)
+
+    def retropropagar(self, nodo, r):
+        retropropagar(nodo, r)
+
+    def elegir(self, tablero, tiempo):
+        fin = time.perf_counter() + tiempo * 0.9    # un margen para no pasarse
+        self.yo = tablero.turn                      # el que decide: el árbol entero cuenta desde él
+        raiz = Nodo(tablero)
+        n = 0
+        # el bucle de elegir, sin el raise (allí va con dos sangrías más)
+        while True:
+            t = tablero.copy(stack=False)
+            nodo = raiz
+            while not nodo.sin_probar and nodo.hijos:      # 1. selección
+                nodo = self.seleccionar(nodo)
+                t.push(nodo.jugada)
+            if nodo.sin_probar:                              # 2. expansión
+                nodo = self.expandir(nodo, t)
+            r = self.simular(t)                              # 3. simulación
+            self.retropropagar(nodo, r)                      # 4. retropropagación
+            n += 1
+            if (self.iteraciones and n >= self.iteraciones) or \
+            (not self.iteraciones and time.perf_counter() > fin):
+                break
+        self.estadisticas = sorted(((h.jugada, h.visitas, h.valor / h.visitas) for h in raiz.hijos),
+                                   key=lambda e: -e[1])
+        self.iteraciones_hechas = n
+        return max(raiz.hijos, key=lambda h: h.visitas).jugada   # el más visitado
+

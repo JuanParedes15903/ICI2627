@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 import chess
 
 from ajedrez import AlfaBeta, Aleatorio, Voraz, jugar, puntos
-from grupoAPF_DGR_JPC_SBV.mcts import MCTS, hacer_recompensa
+from grupoAPF_DGR_JPC_SBV.mcts import MCTS,MCTSRivales, MCTSTiempo, hacer_recompensa
 from grupoAPF_DGR_JPC_SBV.minimax import Minimax
 
 # Cada versión, con un nombre corto. Una función que crea el jugador (por eso el lambda).
@@ -20,13 +20,8 @@ from grupoAPF_DGR_JPC_SBV.minimax import Minimax
 #     "ab3": lambda: Minimax(profundidad=3),
 #     "ab2-centro": lambda: Minimax(evaluar=evaluar_centro),
 VERSIONES = {
-    "mcts-p0": lambda: MCTS(profundidad=0),
-    # nuevas, con la heurística de centro + material expuesto
-    "mcts-heur-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(1.0, 1.0)),
-    "mcts-heur-p4": lambda: MCTS(profundidad=4, recompensa=hacer_recompensa(1.0, 1.0)),
-    "mcts-centro-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(1.0, 0.0)),
-    "mcts-expuesto-p0": lambda: MCTS(profundidad=0, recompensa=hacer_recompensa(0.0, 1.0)),
-    "ab2": lambda: Minimax(profundidad=2),
+    "tiempo-material": lambda: MCTSTiempo(c=0.3, profundidad=0),
+
 }
 
 RIVALES = {
@@ -47,10 +42,11 @@ APERTURAS = {
     "Inglesa": "c4 e5 Nc3 Nf6",
 }
 
-TIEMPO = 0.3          # segundos por jugada
-MAX_MEDIAS = 120      # medias jugadas desde la apertura; después decide el material
+TIEMPO = 1             # segundos por jugada
+RELOJ = 60             # segundos de reloj por jugador y partida
+MAX_MEDIAS = 200       # medias jugadas desde la apertura; después decide el material
 PROCESOS = max(1, (os.cpu_count() or 2) // 2)
-REPETICIONES = 4
+REPETICIONES = 1       # 8 aperturas, con los dos colores: 16 partidas por rival
 
 
 def fen_de(sans):
@@ -64,7 +60,10 @@ def una_partida(version, rival, apertura, color):
     """Juega una partida y devuelve los puntos de la versión (1, 0.5 o 0) y cómo acabó."""
     yo, otro = VERSIONES[version](), RIVALES[rival]()
     blancas, negras = (yo, otro) if color == chess.WHITE else (otro, yo)
-    resultado, motivo, _ = jugar(blancas, negras, TIEMPO, MAX_MEDIAS, fen_de(APERTURAS[apertura]))
+    resultado, motivo, _ = jugar(
+        blancas, negras, TIEMPO, MAX_MEDIAS, fen_de(APERTURAS[apertura]),
+        estricto=True, reloj=RELOJ,
+    )
     return version, rival, puntos(resultado, color), motivo
 
 
@@ -73,7 +72,11 @@ def main():
                 for c in (chess.WHITE, chess.BLACK) for _ in range(REPETICIONES)]
     total = len(trabajos)
     medias = sum(MAX_MEDIAS // 2 for _ in trabajos) * TIEMPO / PROCESOS / 60
-    print(f"{total} partidas, {PROCESOS} procesos, {TIEMPO} s por jugada: hasta {medias:.0f} minutos.\n")
+    print(
+        f"{total} partidas ({len(APERTURAS) * 2 * REPETICIONES} por rival y versión), "
+        f"{PROCESOS} procesos, {TIEMPO} s por jugada, {RELOJ} s de reloj por jugador, "
+        f"hasta {MAX_MEDIAS} medias jugadas: hasta {medias:.0f} minutos.\n"
+    )
 
     tabla = {}
     t0 = time.time()
