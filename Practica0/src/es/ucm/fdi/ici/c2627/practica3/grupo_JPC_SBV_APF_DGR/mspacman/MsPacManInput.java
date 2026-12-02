@@ -7,7 +7,9 @@ import static pacman.game.Constants.LEVEL_RESET_REDUCTION;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import pacman.game.Constants.DM;
 import pacman.game.Constants.GHOST;
@@ -108,6 +110,8 @@ public class MsPacManInput extends BaseInput {
 				+ " (pastillaUnicaSalida " + pastillaUnicaSalida + ")"
 				+ " (llegaAntesAPastillaDePoder " + llegaAntesAPastillaDePoder + ")"
 				+ " (pastillaDePoderCerca " + pastillaDePoderCerca + ")"
+				+ " (variosCruces " + variosCruces(1) + ")"
+				+ " (variosCrucesLejos " + variosCruces(2) + ")"
 				+ " (movimientosSeguros " + movimientos.seguros.length + "))");
 		for (GHOST g : GHOST.values())
 			facts.add("(FANTASMA"
@@ -116,7 +120,9 @@ public class MsPacManInput extends BaseInput {
 					+ " (distancia " + distanciaParaHechos(g) + ")"
 					+ " (tiempo " + game.getGhostEdibleTime(g) + ")"
 					+ " (amenaza " + amenaza(g) + ")"
-					+ " (alcanzable " + alcanzable(g) + "))");
+					+ " (alcanzable " + alcanzable(g) + ")"
+					+ " (llegaAntes " + !crucesQueLlegaAntes(g, 1).isEmpty() + ")"
+					+ " (ventaja " + ventaja(g) + "))");
 		return facts;
 	}
 
@@ -132,6 +138,60 @@ public class MsPacManInput extends BaseInput {
 		for (MOVE move : game.getPossibleMoves(curr, lastMove))
 			if (corridorCollisionTime(game, curr, g, move) < powerPillNodes(game, curr, move)) return true;
 		return false;
+	}
+
+	private Set<Integer> crucesQueLlegaAntes(GHOST g, int nivel) {
+		Set<Integer> cruces = new HashSet<>();
+		if (game.isGhostEdible(g)) return cruces;
+		for (MOVE move : game.getPossibleMoves(curr, lastMove))
+			anotarCruces(g, curr, move, 0, nivel, cruces);
+		return cruces;
+	}
+
+	private void anotarCruces(GHOST g, int nodo, MOVE move, int pasos, int nivel, Set<Integer> cruces) {
+		int cruce = nextJunction(game, nodo, move);
+		if (cruce == -1) return;
+		pasos += corridorLength(game, nodo, move);
+		if (nivel == 1) {
+			if (ghostTimeTo(game, g, cruce) <= pasos) cruces.add(cruce);
+			return;
+		}
+		for (MOVE siguiente : game.getPossibleMoves(cruce, movimientoAlLlegar(nodo, move)))
+			anotarCruces(g, cruce, siguiente, pasos, nivel - 1, cruces);
+	}
+
+	private boolean variosCruces(int nivel) {
+		List<Set<Integer>> porFantasma = new ArrayList<>();
+		for (GHOST g : GHOST.values()) porFantasma.add(crucesQueLlegaAntes(g, nivel));
+		for (int i = 0; i < porFantasma.size(); i++)
+			for (int j = i + 1; j < porFantasma.size(); j++) {
+				if (porFantasma.get(i).isEmpty() || porFantasma.get(j).isEmpty()) continue;
+				Set<Integer> juntos = new HashSet<>(porFantasma.get(i));
+				juntos.addAll(porFantasma.get(j));
+				if (juntos.size() >= 2) return true;
+			}
+		return false;
+	}
+
+	private int ventaja(GHOST g) {
+		int mejor = -1000;
+		if (game.isGhostEdible(g)) return mejor;
+		for (MOVE move : game.getPossibleMoves(curr, lastMove)) {
+			int cruce = nextJunction(game, curr, move);
+			if (cruce != -1) mejor = Math.max(mejor, corridorLength(game, curr, move) - ghostTimeTo(game, g, cruce));
+		}
+		return mejor;
+	}
+
+	private MOVE movimientoAlLlegar(int nodo, MOVE move) {
+		for (int i = 0; i < game.getNumberOfNodes(); i++) {
+			nodo = game.getNeighbour(nodo, move);
+			if (nodo == -1 || game.isJunction(nodo)) return move;
+			MOVE[] moves = game.getPossibleMoves(nodo, move);
+			if (moves.length == 0) return move;
+			move = moves[0];
+		}
+		return move;
 	}
 
 	private Movimientos calcularMovimientos() {

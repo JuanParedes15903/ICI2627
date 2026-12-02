@@ -38,9 +38,16 @@ public class Comparar {
     static final Map<String, Supplier<PacmanController>> RIVALES_PACMANS = Rivales.pacmans();
 
     static {
-        MIS_PACMANS.put("v1", () -> new MsPacMan("mspacman-v1.clp"));
-        MIS_PACMANS.put("v3", () -> new MsPacMan("mspacman-v3.clp"));
-        MIS_PACMANS.put("v4", () -> new MsPacMan("mspacman-v4.clp"));
+        MIS_PACMANS.put("v1", es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.versiones.v1.MsPacMan::new);
+        MIS_PACMANS.put("v2", es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.versiones.v2.MsPacMan::new);
+        MIS_PACMANS.put("v3", es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.versiones.v3.MsPacMan::new);
+        MIS_PACMANS.put("v4", es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.versiones.v4.MsPacMan::new);
+        MIS_PACMANS.put("v5a", () -> new MsPacMan("mspacman-v5a.clp"));
+        MIS_PACMANS.put("v5b", () -> new MsPacMan("mspacman-v5b.clp"));
+        MIS_PACMANS.put("v5c", () -> new MsPacMan("mspacman-v5c.clp"));
+        MIS_PACMANS.put("v5d", () -> new MsPacMan("mspacman-v5d.clp"));
+        MIS_PACMANS.put("v6", () -> new MsPacMan("mspacman-v6.clp"));
+        MIS_PACMANS.put("v7", () -> new MsPacMan("mspacman-v7.clp"));
 
         MIS_FANTASMAS.put("v1", () -> new Ghosts("ghostsRolesv1.clp"));       // G1 y G2
         MIS_FANTASMAS.put("v2", () -> new Ghosts("ghostsRolesv2.clp"));       // con G3

@@ -16,6 +16,8 @@
    (slot pastillaUnicaSalida             (type SYMBOL))
    (slot llegaAntesAPastillaDePoder      (type SYMBOL))
    (slot pastillaDePoderCerca            (type SYMBOL))
+   (slot variosCruces                    (type SYMBOL))
+   (slot variosCrucesLejos               (type SYMBOL))
    (slot movimientosSeguros              (type NUMBER)))
 
 (deftemplate FANTASMA
@@ -24,7 +26,9 @@
    (slot distancia  (type NUMBER))
    (slot tiempo     (type NUMBER))
    (slot amenaza    (type SYMBOL))
-   (slot alcanzable (type SYMBOL)))
+   (slot alcanzable (type SYMBOL))
+   (slot llegaAntes      (type SYMBOL))
+   (slot ventaja         (type NUMBER)))
 
 (deftemplate ACTION
    (slot id) (slot info (default "")) (slot priority (type NUMBER))

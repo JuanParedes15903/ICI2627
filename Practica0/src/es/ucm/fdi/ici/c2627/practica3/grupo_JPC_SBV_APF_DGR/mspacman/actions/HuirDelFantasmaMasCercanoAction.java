@@ -1,6 +1,8 @@
 package es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions;
 
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.Movimientos;
+import jess.Fact;
+import jess.JessException;
 import pacman.game.Constants.GHOST;
 import pacman.game.Constants.MOVE;
 import pacman.game.Game;
@@ -15,6 +17,7 @@ import pacman.game.Game;
 public class HuirDelFantasmaMasCercanoAction extends JugarSinPeligroAction {
 
 	private final Huida huida;
+	private GHOST fantasma;
 
 	public HuirDelFantasmaMasCercanoAction() {
 		this(Huida.COMO_PRACTICA1);
@@ -22,6 +25,15 @@ public class HuirDelFantasmaMasCercanoAction extends JugarSinPeligroAction {
 
 	public HuirDelFantasmaMasCercanoAction(Huida huida) {
 		this.huida = huida;
+	}
+
+	@Override
+	public void parseFact(Fact actionFact) {
+		try {
+			fantasma = GHOST.valueOf(actionFact.getSlotValue("fantasma").stringValue(null));
+		} catch (JessException | IllegalArgumentException e) {
+			fantasma = null;
+		}
 	}
 
 	/**
@@ -35,9 +47,10 @@ public class HuirDelFantasmaMasCercanoAction extends JugarSinPeligroAction {
 		if (movimientos.seguros.length == 0) return null;
 		int nodoPacman = game.getPacmanCurrentNodeIndex();
 
-		GHOST masCercano = null;
+		GHOST masCercano = fantasma;
 		int menorDistancia = Integer.MAX_VALUE;
 		for (GHOST g : GHOST.values()) {
+			if (fantasma != null) break;
 			if (game.isGhostEdible(g) || game.getGhostLairTime(g) > 0) continue;
 			int distancia = game.getShortestPathDistance(game.getGhostCurrentNodeIndex(g), nodoPacman, game.getGhostLastMoveMade(g));
 			if (distancia < menorDistancia) {

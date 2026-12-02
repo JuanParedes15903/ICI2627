@@ -6,8 +6,11 @@ import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.MsPacManInp
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.CazarEnCadenaAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.ComerPasilloConMasPastillasAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.EsperarPastillaDePoderHastaComboAction;
+import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirDeVariosComiendoAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirDeVariosFantasmasAction;
+import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirDeVariosPorMargenAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirDelFantasmaMasCercanoAction;
+import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirDelFantasmaPorMargenAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.HuirHaciaPastillaDePoderAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.InterceptarFantasmaComestibleAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.mspacman.actions.IrAPorLasUltimasPastillasAction;
@@ -30,7 +33,7 @@ public class MsPacMan extends PacmanController {
     private final HashMap<String, RulesAction> acciones = new HashMap<>();
 
     public MsPacMan() {
-        this("mspacman-v4.clp");
+        this("mspacman-v7.clp");
     }
 
     public MsPacMan(String ficheroReglas) {
@@ -43,6 +46,7 @@ public class MsPacMan extends PacmanController {
                 new EsperarPastillaDePoderHastaComboAction(), new CazarEnCadenaAction(),
                 new InterceptarFantasmaComestibleAction(), new PerseguirFantasmaComestibleMasCercanoAction(),
                 new HuirDelFantasmaMasCercanoAction(), new HuirDeVariosFantasmasAction(),
+                new HuirDelFantasmaPorMargenAction(), new HuirDeVariosPorMargenAction(), new HuirDeVariosComiendoAction(),
                 new HuirHaciaPastillaDePoderAction(), new MuerteSeguraAction() })
             acciones.put(a.getActionId(), a);
 
