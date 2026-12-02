@@ -45,6 +45,8 @@ public class Comparar {
         MIS_FANTASMAS.put("v1", () -> new Ghosts("ghostsRolesv1.clp"));       // G1 y G2
         MIS_FANTASMAS.put("v2", () -> new Ghosts("ghostsRolesv2.clp"));       // con G3
         MIS_FANTASMAS.put("v3", () -> new Ghosts("ghostsRolesv3.clp"));
+        MIS_FANTASMAS.put("v4", () -> new Ghosts("ghostsRolesv4.clp"));
+        MIS_FANTASMAS.put("v5", () -> new Ghosts("ghostsRolesv5.clp"));
         
         // Si queréis más rivales, aquí, y desde el principio: los mismos para todas las versiones.
         // RIVALES_FANTASMAS.put("P2 nuestros", es.ucm.fdi.ici.c2627.practica2.grupoYY.Ghosts::new);

@@ -16,7 +16,7 @@ public class VerPartida {
                 .build();
 
         MsPacMan pacman = new MsPacMan();
-        Ghosts ghosts = new Ghosts("GhostsRolesv3.clp");
+        Ghosts ghosts = new Ghosts("GhostsRolesv4.clp");
 
         //TrazaReglas traza = new TrazaReglas("MSPACMAN", pacman.getMotor(), true);   // true: sólo los cambios
         

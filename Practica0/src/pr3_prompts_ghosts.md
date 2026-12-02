@@ -43,3 +43,10 @@ Se usó IA en el desarrollo de la primera versión, estos fueron los prompts usa
  Añade una regla que compruebe la distancia de MsPacMan a una PPill y haga que el fantasma más cercano intente bloquear su camino por delante si está lo suficientemente cerca. Implementa la acción correspondiente.
  #Prompt  2 
  Añade una regla que compruebe si hay otro fantasma distinto al actual que esté cerca de MsPacMan. En caso positivo se activa la acción cerco que hace que el fantasma corte el camino a PacMan en el siguiente cruce. Implementa la acción correspondiente
+ 
+ #**V4**
+ #Prompt 1
+ Quita las reglas de accionCarcel y de seleccionar-mejor-accion. Añade una regla vigilarUltimasPP que se active cuando queden pocas pastillas pero todavía haya PowerPills.
+ 
+ #Prompt 2
+ Añade una regla que haga un fantasma persiga a MsPacMan si está persiguiendo a otro fantasma comestible

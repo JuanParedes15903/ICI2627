@@ -14,6 +14,7 @@ import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.Cerco
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.CortarCaminoPPAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.EmboscarAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.SalirCarcelAction;
+import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.VigilarPPAction;
 import es.ucm.fdi.ici.c2627.practica3.grupo_JPC_SBV_APF_DGR.ghosts.actions.HuirDispersoAction;
 
 import es.ucm.fdi.ici.rules.RuleEngine;
@@ -41,8 +42,8 @@ public class Ghosts extends GhostController {
         for (GHOST g : GHOST.values()) {
             HashMap<String, RulesAction> acciones = new HashMap<>();   // las de ESTE fantasma
             
-            RulesAction[] arrayAcciones = new RulesAction[] { 
-            	    new PerseguirAction(g), 
+            RulesAction[] arrayAcciones = new RulesAction[] {
+            	    new PerseguirAction(g),
             	    new HuirAction(g),
             	    new InterceptarAction(g),
             	    new PatrullarAction(g),
@@ -50,7 +51,8 @@ public class Ghosts extends GhostController {
             	    new SalirCarcelAction(g),
             	    new HuirDispersoAction(g),
             	    new CortarCaminoPPAction(g),
-            	    new CercoAction(g)
+            	    new CercoAction(g),
+            	    new VigilarPPAction(g)      // <-- nueva (v4 y v5)
             	};
             
             for (RulesAction a : arrayAcciones) {

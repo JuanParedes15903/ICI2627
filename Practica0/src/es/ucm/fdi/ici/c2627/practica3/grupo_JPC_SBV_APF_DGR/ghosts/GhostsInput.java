@@ -6,6 +6,7 @@ import java.util.List;
 
 import es.ucm.fdi.ici.rules.RulesInput;
 import pacman.game.Constants.GHOST;
+import pacman.game.Constants.MOVE;
 import pacman.game.Game;
 
 public class GhostsInput extends RulesInput {
@@ -44,6 +45,10 @@ public class GhostsInput extends RulesInput {
         facts.add(String.format("(MSPACMAN (distPPill %d) (numPP %d) (numPills %d))", 
                 distPPillMsPacman, numPPActivas, numPillsActivas));
 
+        // Cruce por el que Ms. Pac-Man va a salir (hecho ordenado: solo lo lee la v5,
+        // las plantillas de v1-v4 lo ignoran, asi que este Input vale para todas las versiones)
+        facts.add(String.format("(salidaPacman %d)", cruceDeSalida(pacmanNodo)));
+
         // 2. Analizar el estado de cada Fantasma
         for (GHOST g : GHOST.values()) {
             int miNodo = game.getGhostCurrentNodeIndex(g);
@@ -72,5 +77,30 @@ public class GhostsInput extends RulesInput {
     @Override
     public Collection<String> getFacts() { 
         return facts; 
+    }
+
+    private static final int MAX_PASOS = 30;
+
+    // Primer cruce que encuentra Ms. Pac-Man siguiendo su direccion actual
+    // (si esta de cara a una pared, la primera direccion posible)
+    private int cruceDeSalida(int pac) {
+        MOVE dir = game.getPacmanLastMoveMade();
+        if (dir == null || game.getNeighbour(pac, dir) == -1) {
+            MOVE[] posibles = game.getPossibleMoves(pac);
+            if (posibles == null || posibles.length == 0) return pac;
+            dir = posibles[0];
+        }
+        int nodo = game.getNeighbour(pac, dir);
+        MOVE actual = dir;
+        for (int i = 0; i < MAX_PASOS && nodo != -1; i++) {
+            if (game.isJunction(nodo)) return nodo;
+            MOVE[] sig = game.getPossibleMoves(nodo, actual);
+            if (sig == null || sig.length == 0) return nodo;
+            actual = sig[0];
+            int siguiente = game.getNeighbour(nodo, actual);
+            if (siguiente == -1) return nodo;
+            nodo = siguiente;
+        }
+        return nodo == -1 ? pac : nodo;
     }
 }
