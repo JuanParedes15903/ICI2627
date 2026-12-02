@@ -532,3 +532,308 @@ Al ser más agresivo, V3 consigue acabar antes con pacman pero esa agresividad h
        57  perseguir
        
 Podemos ver que estas acciones nuevas eclipsan completamente a emboscar, interceptar y patrullar. 
+
+#**Version V4**
+Primera parte de la mision Quince reglas de fantasmas que hagan algo. Se han eliminado las reglas innecesarias y se han añadido dos reglas nuevas: VigilarUltimasPP y aprovecharCaza. VigilarUltimasPP se activa cuando hay pocas pildoras pero todavía quedan pildoras de poder y aprovechar caza cuando MsPacMan persigue a otro fantasma y el fantasma actual no es comestible.
+
+**Tests**
+Comparacion entre v2 y v4
+
+300 partidas por versión y rival, semillas 1 a 300, comparando fantasmas.
+
+== puntos: v4 frente a v2 (menos es mejor) ==
+rival                        v2               v4         D   2·ET_D
+Basico                1899 ± 40        1956 ± 48       +57      125  ruido
+Intermedio           4743 ± 108       5601 ± 108      +858      306  peor
+Avanzado              8010 ± 98        7706 ± 97      -304      277  mejor
+------------------------------------------------------------------------
+MEDIA (3)             4884 ± 50        5088 ± 51      +204      144  peor
+v4 es mejor contra 1 rivales, peor contra 1 y no se distingue contra 1.
+
+== turnos por vida: v4 frente a v2 (menos es mejor) ==
+rival                        v2               v4         D   2·ET_D
+Basico                 699 ± 50         578 ± 43      -121      133  ruido
+Intermedio            2195 ± 81        1993 ± 76      -202      222  ruido
+Avanzado              3169 ± 67        3075 ± 69       -94      194  ruido
+------------------------------------------------------------------------
+MEDIA (3)             2021 ± 39        1882 ± 37      -139      108  mejor
+v4 es mejor contra 0 rivales, peor contra 0 y no se distingue contra 3.
+
+== fantasmas comidos: v4 frente a v2 (menos es mejor) ==
+rival                        v2               v4         D   2·ET_D
+Basico              1,71 ± 0,07      1,80 ± 0,08     +0,10     0,21  ruido
+Intermedio          4,93 ± 0,15      5,88 ± 0,15     +0,95     0,42  peor
+Avanzado            9,96 ± 0,14      9,31 ± 0,14     -0,65     0,41  mejor
+------------------------------------------------------------------------
+MEDIA (3)           5,53 ± 0,07      5,67 ± 0,07     +0,13     0,21  ruido
+v4 es mejor contra 1 rivales, peor contra 1 y no se distingue contra 1.
+
+No hay mucha diferencia entre las dos versiones, pero contra el rival avanzado funciona mejor la v4. Sin embargo contra el rival intermedio es peor en casi todos los aspectos.
+
+##**Traza de la V4**
+Trazas a lo largo de 100 partidas
+
+[BLINKY] 15288 turnos. Veces que se dispara cada regla:
+     6258  accionAcosador
+     3062  accionBloqueador
+     1575  accionDispersor
+     2301  accionEmboscador
+      780  aprovecharCaza
+      783  comestibleSeguro
+     1571  finalSinPP
+     1838  huirComestibleDisperso
+      254  huirComestiblePanico
+      433  huirDeLaPPill
+     6258  rolAcosador
+     3062  rolBloqueador
+     9450  rolDispersor
+     4602  rolEmboscador
+     1588  vigilarUltimasPP
+[BLINKY] Veces que gana cada acción:
+     1714  emboscar
+      664  huir
+     1078  huir_disperso
+     2256  interceptar
+     1068  patrullar
+     6970  perseguir
+     1538  vigilar_pp
+[PINKY] 14831 turnos. Veces que se dispara cada regla:
+     4124  accionAcosador
+     4555  accionBloqueador
+     1587  accionDispersor
+     2608  accionEmboscador
+     1014  aprovecharCaza
+      666  comestibleSeguro
+     1573  finalSinPP
+     1739  huirComestibleDisperso
+      218  huirComestiblePanico
+      423  huirDeLaPPill
+     4124  rolAcosador
+     4555  rolBloqueador
+     9522  rolDispersor
+     5216  rolEmboscador
+     1379  vigilarUltimasPP
+[PINKY] Veces que gana cada acción:
+     2029  emboscar
+      627  huir
+     1087  huir_disperso
+     3537  interceptar
+     1237  patrullar
+     4983  perseguir
+     1331  vigilar_pp
+[INKY] 14539 turnos. Veces que se dispara cada regla:
+     3811  accionAcosador
+     4054  accionBloqueador
+     1645  accionDispersor
+     3035  accionEmboscador
+      984  aprovecharCaza
+      678  comestibleSeguro
+     1535  finalSinPP
+     1745  huirComestibleDisperso
+      249  huirComestiblePanico
+      446  huirDeLaPPill
+     3811  rolAcosador
+     4054  rolBloqueador
+     9870  rolDispersor
+     6070  rolEmboscador
+     1590  vigilarUltimasPP
+[INKY] Veces que gana cada acción:
+     2471  emboscar
+      680  huir
+     1082  huir_disperso
+     2937  interceptar
+     1258  patrullar
+     4585  perseguir
+     1526  vigilar_pp
+[SUE] 14344 turnos. Veces que se dispara cada regla:
+     3671  accionAcosador
+     3773  accionBloqueador
+     2077  accionDispersor
+     2777  accionEmboscador
+      967  aprovecharCaza
+      750  comestibleSeguro
+     1486  finalSinPP
+     1795  huirComestibleDisperso
+      251  huirComestiblePanico
+      421  huirDeLaPPill
+     3671  rolAcosador
+     3773  rolBloqueador
+    12462  rolDispersor
+     5554  rolEmboscador
+     1551  vigilarUltimasPP
+[SUE] Veces que gana cada acción:
+     2166  emboscar
+      657  huir
+     1060  huir_disperso
+     2775  interceptar
+     1453  patrullar
+     4748  perseguir
+     1485  vigilar_pp
+
+#**Version V5**
+La V5 termina la misión Quince reglas de fantasmas que hagan algo. Modifica la accion de emboscar para que mire los cruces a los que va a ir MsPacman.
+
+##**Tests**
+300 partidas por versión y rival, semillas 1 a 300, comparando fantasmas.
+
+== puntos: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico                1985 ± 44        1833 ± 42      -151      122  mejor
+Intermedio           5749 ± 102       5658 ± 114       -91      306  ruido
+Avanzado              7770 ± 99       7467 ± 115      -303      304  ruido
+------------------------------------------------------------------------
+MEDIA (3)             5168 ± 50        4986 ± 56      -182      149  mejor
+v5 es mejor contra 1 rivales, peor contra 0 y no se distingue contra 2.
+
+
+== turnos por vida: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico                 618 ± 45         408 ± 32      -210      111  mejor
+Intermedio            1965 ± 73        1930 ± 74       -36      209  ruido
+Avanzado              3009 ± 73        2935 ± 74       -74      208  ruido
+------------------------------------------------------------------------
+MEDIA (3)             1864 ± 38        1758 ± 37      -106      105  mejor
+v5 es mejor contra 1 rivales, peor contra 0 y no se distingue contra 2.
+
+
+== fantasmas comidos: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico              1,87 ± 0,07      1,77 ± 0,07     -0,10     0,21  ruido
+Intermedio          5,94 ± 0,14      5,81 ± 0,16     -0,13     0,44  ruido
+Avanzado            9,59 ± 0,14      9,19 ± 0,15     -0,40     0,42  ruido
+------------------------------------------------------------------------
+MEDIA (3)           5,80 ± 0,07      5,59 ± 0,08     -0,21     0,21  ruido
+v5 es mejor contra 0 rivales, peor contra 0 y no se distingue contra 3.
+
+La v5 mejora respecto a la V4 tanto en puntos como en turnos por vida.
+
+
+== puntos: v5 frente a v2 (menos es mejor) ==
+rival                        v2               v5         D   2·ET_D
+Basico                1918 ± 46        1931 ± 47       +13      131  ruido
+Intermedio           4863 ± 111       5474 ± 120      +611      327  peor
+Avanzado             7675 ± 111       7881 ± 104      +206      305  ruido
+------------------------------------------------------------------------
+MEDIA (3)             4819 ± 55        5095 ± 55      +277      155  peor
+v5 es mejor contra 0 rivales, peor contra 1 y no se distingue contra 2.
+
+== turnos por vida: v5 frente a v2 (menos es mejor) ==
+rival                        v2               v5         D   2·ET_D
+Basico                 648 ± 46         455 ± 35      -193      115  mejor
+Intermedio            2294 ± 79        1772 ± 68      -522      208  mejor
+Avanzado              3184 ± 67        2987 ± 72      -197      196  mejor
+------------------------------------------------------------------------
+MEDIA (3)             2042 ± 38        1738 ± 35      -304      103  mejor
+v5 es mejor contra 3 rivales, peor contra 0 y no se distingue contra 0.
+
+== fantasmas comidos: v5 frente a v2 (menos es mejor) ==
+rival                        v2               v5         D   2·ET_D
+Basico              1,79 ± 0,08      1,87 ± 0,08     +0,08     0,22  ruido
+Intermedio          4,94 ± 0,15      5,61 ± 0,16     +0,67     0,45  peor
+Avanzado            9,55 ± 0,16      9,79 ± 0,15     +0,25     0,45  ruido
+------------------------------------------------------------------------
+MEDIA (3)           5,42 ± 0,08      5,76 ± 0,08     +0,33     0,22  peor
+v5 es mejor contra 0 rivales, peor contra 1 y no se distingue contra 2.
+
+Sin embargo, la V5 sigue siendo peor que la V2 
+
+##**Traza de la V5**
+Trazas a lo largo de 100 partidas.
+
+[BLINKY] 15795 turnos. Veces que se dispara cada regla:
+     5924  accionAcosador
+     3564  accionBloqueador
+     1785  accionDispersor
+     2388  accionEmboscador
+      989  aprovecharCaza
+      695  comestibleSeguro
+     3307  finalSinPP
+     1858  huirComestibleDisperso
+      276  huirComestiblePanico
+      474  huirDeLaPPill
+     5924  rolAcosador
+     3564  rolBloqueador
+    10710  rolDispersor
+     4776  rolEmboscador
+     1041  vigilarUltimasPP
+[BLINKY] Veces que gana cada acción:
+     1405  emboscar
+      740  huir
+     1173  huir_disperso
+     2111  interceptar
+     1009  patrullar
+     8372  perseguir
+      985  vigilar_pp
+[PINKY] 15357 turnos. Veces que se dispara cada regla:
+     4324  accionAcosador
+     3879  accionBloqueador
+     2141  accionDispersor
+     2833  accionEmboscador
+     1056  aprovecharCaza
+      692  comestibleSeguro
+     3248  finalSinPP
+     1917  huirComestibleDisperso
+      263  huirComestiblePanico
+      473  huirDeLaPPill
+     4324  rolAcosador
+     3879  rolBloqueador
+    12846  rolDispersor
+     5666  rolEmboscador
+      930  vigilarUltimasPP
+[PINKY] Veces que gana cada acción:
+     1858  emboscar
+      729  huir
+     1232  huir_disperso
+     2545  interceptar
+     1332  patrullar
+     6791  perseguir
+      870  vigilar_pp
+[INKY] 15065 turnos. Veces que se dispara cada regla:
+     3656  accionAcosador
+     3831  accionBloqueador
+     2007  accionDispersor
+     3314  accionEmboscador
+      953  aprovecharCaza
+      750  comestibleSeguro
+     3241  finalSinPP
+     2021  huirComestibleDisperso
+      236  huirComestiblePanico
+      480  huirDeLaPPill
+     3656  rolAcosador
+     3831  rolBloqueador
+    12042  rolDispersor
+     6628  rolEmboscador
+      936  vigilarUltimasPP
+[INKY] Veces que gana cada acción:
+     2083  emboscar
+      706  huir
+     1281  huir_disperso
+     2632  interceptar
+     1169  patrullar
+     6315  perseguir
+      879  vigilar_pp
+[SUE] 14694 turnos. Veces que se dispara cada regla:
+     3842  accionAcosador
+     3487  accionBloqueador
+     2566  accionDispersor
+     2593  accionEmboscador
+     1024  aprovecharCaza
+      782  comestibleSeguro
+     3193  finalSinPP
+     1943  huirComestibleDisperso
+      263  huirComestiblePanico
+      470  huirDeLaPPill
+     3842  rolAcosador
+     3487  rolBloqueador
+    15396  rolDispersor
+     5186  rolEmboscador
+      908  vigilarUltimasPP
+[SUE] Veces que gana cada acción:
+     1793  emboscar
+      725  huir
+     1169  huir_disperso
+     2329  interceptar
+     1260  patrullar
+     6562  perseguir
+      856  vigilar_pp
+

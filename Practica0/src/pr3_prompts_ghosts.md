@@ -49,4 +49,8 @@ Se usó IA en el desarrollo de la primera versión, estos fueron los prompts usa
  Quita las reglas de accionCarcel y de seleccionar-mejor-accion. Añade una regla vigilarUltimasPP que se active cuando queden pocas pastillas pero todavía haya PowerPills.
  
  #Prompt 2
- Añade una regla que haga un fantasma persiga a MsPacMan si está persiguiendo a otro fantasma comestible
+ Añade una regla que haga que un fantasma persiga a MsPacMan si está persiguiendo a otro fantasma comestible
+ 
+ #**V5**
+ #Prompt 1
+ Cambia accion emboscador a que mire el cruce al que va MsPacMan 

@@ -11,12 +11,12 @@ public class VerPartida {
     public static void main(String[] args) {
         Executor executor = new Executor.Builder()
                 .setTickLimit(4000)
-                .setVisual(true)
+                .setVisual(false)
                 .setScaleFactor(3.0)
                 .build();
 
         MsPacMan pacman = new MsPacMan();
-        Ghosts ghosts = new Ghosts("GhostsRolesv4.clp");
+        Ghosts ghosts = new Ghosts("GhostsRolesv5.clp");
 
         //TrazaReglas traza = new TrazaReglas("MSPACMAN", pacman.getMotor(), true);   // true: sólo los cambios
         
@@ -28,8 +28,10 @@ public class VerPartida {
                 new TrazaReglas(ghost.name(), ghosts.getMotor(ghost), false)
             );
         }
-
-        executor.runGame(pacman, ghosts, 1);
+        for(int i=0;i<100;i++) {
+        	executor.runGame(pacman, ghosts, 0);
+        }
+        
         
        /* executor.runGame(pacman, new GhostsAggressive(), 40);   // 40 ms por turno: más, para verlo despacio
         traza.resumen();*/
