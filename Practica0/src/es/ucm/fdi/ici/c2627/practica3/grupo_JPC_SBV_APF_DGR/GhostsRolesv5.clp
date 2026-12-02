@@ -120,10 +120,17 @@
 
 ;; G2a · Peligro inminente: la prioridad absoluta es alejarse de Ms. Pac-Man
 (defrule huirComestiblePanico
+   (declare (salience 50))
    (YO (nombre ?yo))
-   (FANTASMA (nombre ?yo) (comestible true) (distPacman ?d&:(< ?d 40))) ; 40 es un umbral de ejemplo
+   (FANTASMA (nombre ?yo) 
+             (comestible true) 
+             (tiempoComestible ?t&:(> ?t 5))
+             (distPacman ?d&:(< ?d 20)))
    =>
-   (assert (ACTION (id huir) (info "G2a: comestible y muy cerca, huir directo") (priority 50)))
+   (bind ?prio (+ 50 (- 20 ?d)))
+   (assert (ACTION (id huir) 
+                   (info (str-cat "G2a: panico, dist=" ?d " t_comestible=" ?t)) 
+                   (priority ?prio)))
 )
 
 ;; G2b · Distancia de seguridad: huir intentando no agruparse con otros fantasmas

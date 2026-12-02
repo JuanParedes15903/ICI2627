@@ -150,7 +150,7 @@
 ;; G2a · Peligro inminente: la prioridad absoluta es alejarse de Ms. Pac-Man
 (defrule huirComestiblePanico
    (YO (nombre ?yo))
-   (FANTASMA (nombre ?yo) (comestible true) (distPacman ?d&:(< ?d 40))) ; 40 es un umbral de ejemplo
+   (FANTASMA (nombre ?yo) (comestible true) (distPacman ?d&:(< ?d 40))) 
    =>
    (assert (ACTION (id huir) (info "G2a: comestible y muy cerca, huir directo") (priority 50)))
 )
