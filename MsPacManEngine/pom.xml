@@ -154,6 +154,11 @@
   					<groupId>org.slf4j</groupId>
   					<artifactId>slf4j-log4j12</artifactId>
   				</exclusion>
+  				<!-- trae su propio org.w3c.dom y Eclipse (Java 9+) no deja importarlo: "accessible from more than one module" -->
+  				<exclusion>
+  					<groupId>org.apache.xmlbeans</groupId>
+  					<artifactId>xmlbeans</artifactId>
+  				</exclusion>
   			</exclusions>
         </dependency> 
     </dependencies>

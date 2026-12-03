@@ -1,7 +1,8 @@
 MsPacManEngine  ·  Ingeniería de Comportamientos Inteligentes
 
-El simulador de Ms. Pac-Man. Es el mismo para todas las prácticas del curso
-y NO se modifica: todo lo que escribas va en el proyecto de la práctica.
+El simulador de Ms. Pac-Man. Es el mismo para las prácticas de la primera
+mitad del curso, de la 0 a la 4, y NO se modifica: todo lo que escribas va
+en el proyecto de la práctica.
 
 Cómo se instala, paso a paso y con los errores típicos, en la wiki de la
 asignatura (Guías > Ms. Pac-Man en Eclipse). El enlace está en el Campus
