@@ -11,7 +11,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.MsPacMan;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.MsPacMan;
 import pacman.controllers.GhostController;
 import pacman.controllers.PacmanController;
 import pacman.game.Game;

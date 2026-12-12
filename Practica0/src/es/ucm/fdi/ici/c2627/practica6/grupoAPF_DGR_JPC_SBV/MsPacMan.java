@@ -1,9 +1,9 @@
-package es.ucm.fdi.ici.c2627.practica6.grupoYY;
+package es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV;
 
 import es.ucm.fdi.gaia.jcolibri.exception.ExecutionException;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman.MsPacManCBRengine;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman.MsPacManInput;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman.MsPacManStorageManager;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman.MsPacManCBRengine;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman.MsPacManInput;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman.MsPacManStorageManager;
 import pacman.controllers.PacmanController;
 import pacman.game.Constants.MOVE;
 import pacman.game.Game;
@@ -35,8 +35,8 @@ public class MsPacMan extends PacmanController {
      * constructor tiene que seguir funcionando con la versión que entreguéis.
      */
     public MsPacMan(String baseDeCasos, boolean aprender, boolean planB) {
-        setName("MsPacMan YY");
-        setTeam("Grupo YY");
+        setName("MsPacMan APF_DGR_JPC_SBV");
+        setTeam("Grupo APF_DGR_JPC_SBV");
         storageManager = new MsPacManStorageManager();
         cbrEngine = new MsPacManCBRengine(storageManager, baseDeCasos, aprender, planB);
     }

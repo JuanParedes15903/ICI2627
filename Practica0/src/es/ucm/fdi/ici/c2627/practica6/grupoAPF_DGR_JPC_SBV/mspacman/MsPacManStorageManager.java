@@ -1,4 +1,4 @@
-package es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman;
+package es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman;
 
 import java.util.Vector;
 

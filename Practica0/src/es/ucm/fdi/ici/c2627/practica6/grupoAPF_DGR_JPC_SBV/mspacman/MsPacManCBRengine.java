@@ -1,4 +1,4 @@
-package es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman;
+package es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman;
 
 import java.io.File;
 import java.util.Collection;
@@ -16,16 +16,16 @@ import es.ucm.fdi.gaia.jcolibri.method.retrieve.NNretrieval.similarity.local.Equ
 import es.ucm.fdi.gaia.jcolibri.method.retrieve.NNretrieval.similarity.local.Interval;
 import es.ucm.fdi.gaia.jcolibri.method.retrieve.selection.SelectCases;
 import es.ucm.fdi.gaia.jcolibri.util.FileIO;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.CBRengine.Average;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.CBRengine.CachedLinearCaseBase;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.CBRengine.CustomPlainTextConnector;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.CBRengine.Average;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.CBRengine.CachedLinearCaseBase;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.CBRengine.CustomPlainTextConnector;
 import pacman.game.Constants.MOVE;
 import pacman.game.Game;
 
 /** El ciclo CBR de Ms. Pac-Man: recuperar, reutilizar, y revisar y retener (en MsPacManStorageManager). */
 public class MsPacManCBRengine implements StandardCBRApplication {
 
-    public final static String TEAM = "grupoYY";  // cambiad YY por vuestra letra, aquí y en plaintextconfig.xml
+    public final static String TEAM = "grupoAPF_DGR_JPC_SBV";  // cambiad YY por vuestra letra, aquí y en plaintextconfig.xml
 
     // El .xml se busca en el classpath (Eclipse lo copia a bin/); los .csv, en el disco, desde la carpeta del proyecto
     final static String CONNECTOR_FILE_PATH = "es/ucm/fdi/ici/c2627/practica6/" + TEAM + "/mspacman/plaintextconfig.xml";
@@ -37,7 +37,7 @@ public class MsPacManCBRengine implements StandardCBRApplication {
 
     private String opponent;
     private Game game;
-    private MOVE action;
+    private Accion action;
 
     CustomPlainTextConnector connector;
     CachedLinearCaseBase caseBase;
@@ -104,7 +104,7 @@ public class MsPacManCBRengine implements StandardCBRApplication {
             storageManager.reviseAndRetain(createNewCase(query));
     }
 
-    private MOVE reuse(Collection<RetrievalResult> eval) {
+    private Accion reuse(Collection<RetrievalResult> eval) {
         // Sólo el más parecido (1-NN). Con k vecinos y votación se decide mejor.
         RetrievalResult first = SelectCases.selectTopKRR(eval, 1).iterator().next();
         CBRCase mostSimilarCase = first.get_case();
@@ -114,7 +114,7 @@ public class MsPacManCBRengine implements StandardCBRApplication {
         MsPacManSolution solution = (MsPacManSolution) mostSimilarCase.getSolution();
 
         // Se copia la acción del caso más parecido...
-        MOVE action = solution.getAction();
+        Accion action = solution.getAction();
 
         // ...salvo que no se parezca lo bastante o le fuera mal: entonces el plan B.
         if (similarity < 0.7 || result.getScore() < 100)
@@ -128,18 +128,18 @@ public class MsPacManCBRengine implements StandardCBRApplication {
      * En el concurso está apagado (usarPlanB = false) y se juega al azar, para que los puntos midan
      * lo que ha aprendido la base. Al azar, además, la base prueba acciones que todavía no conoce.
      */
-    private MOVE planB(MOVE evitar) {
+    private Accion planB(Accion evitar) {
         if (!usarPlanB)
             return alAzar(evitar);
         return alAzar(evitar);         // la plantilla no tiene plan B: también al azar
     }
 
     /** Una de las cuatro direcciones, al azar, que no sea la que se quiere evitar. */
-    private MOVE alAzar(MOVE evitar) {
+    private Accion alAzar(Accion evitar) {
         int index = (int) Math.floor(Math.random() * 4);   // UP, RIGHT, DOWN, LEFT: las cuatro primeras
-        if (MOVE.values()[index] == evitar)
+        if (Accion.values()[index] == evitar)
             index = (index + 1) % 4;
-        return MOVE.values()[index];
+        return Accion.values()[index];
     }
 
     /** Un caso nuevo: la consulta como descripción, la acción elegida como solución y el resultado aún vacío. */
@@ -161,7 +161,7 @@ public class MsPacManCBRengine implements StandardCBRApplication {
     }
 
     public MOVE getSolution() {
-        return action;
+        return action.mover(game);
     }
 
     /** Los casos en memoria: los leídos del .csv más los aprendidos en esta partida. */

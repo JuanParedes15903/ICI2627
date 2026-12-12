@@ -7,8 +7,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.MsPacMan;
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman.MsPacManCBRengine;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.MsPacMan;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman.MsPacManCBRengine;
 import pacman.controllers.GhostController;
 import pacman.game.Game;
 import pacman.game.util.Stats;

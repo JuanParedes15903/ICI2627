@@ -1,4 +1,4 @@
-import es.ucm.fdi.ici.c2627.practica6.grupoYY.MsPacMan;
+import es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.MsPacMan;
 import pacman.Executor;
 
 /** Una partida en pantalla contra los fantasmas agresivos. Aprende: al acabar, la base tiene los casos de esta partida. */

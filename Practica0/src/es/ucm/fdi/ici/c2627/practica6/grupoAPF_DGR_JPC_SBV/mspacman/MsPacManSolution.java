@@ -1,12 +1,11 @@
-package es.ucm.fdi.ici.c2627.practica6.grupoYY.mspacman;
+package es.ucm.fdi.ici.c2627.practica6.grupoAPF_DGR_JPC_SBV.mspacman;
 
 import es.ucm.fdi.gaia.jcolibri.cbrcore.Attribute;
 import es.ucm.fdi.gaia.jcolibri.cbrcore.CaseComponent;
-import pacman.game.Constants.MOVE;
 
 public class MsPacManSolution implements CaseComponent {
 	Integer id;
-	MOVE action;
+	Accion action;
 	
 	public Integer getId() {
 		return id;
@@ -14,10 +13,10 @@ public class MsPacManSolution implements CaseComponent {
 	public void setId(Integer id) {
 		this.id = id;
 	}
-	public MOVE getAction() {
+	public Accion getAction() {
 		return action;
 	}
-	public void setAction(MOVE action) {
+	public void setAction(Accion action) {
 		this.action = action;
 	}
 	
