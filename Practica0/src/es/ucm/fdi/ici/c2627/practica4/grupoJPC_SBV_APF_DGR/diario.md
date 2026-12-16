@@ -319,3 +319,108 @@ Trazas v2:
         5  SUE huir_disperso
        10  SUE interceptar
         1  SUE perseguir
+
+# 16/12/2026
+Misión: *Fantasmas sin restos*
+
+Se han eliminado la entrada correspondiente a el estado de dentro de la cárcel, así como las salidas que no se usaban, es decir: salir_carcel, interceptar, patrullar y huir. Con esto, se ha hecho una prueba con la versión 2, que ha dado estos resultados (en la tabla pone v0, pero es la versión 2):
+300 partidas por versión y rival, semillas 1 a 300, comparando fantasmas.
+
+== puntos: v3 frente a v0 (menos es mejor) ==
+rival                        v0               v3         D   2·ET_D
+Basico                2365 ± 70        2084 ± 50      -281      173  mejor
+Intermedio            1854 ± 59       4385 ± 123     +2531      272  peor
+Avanzado            10384 ± 174       8487 ± 127     -1897      431  mejor
+------------------------------------------------------------------------
+MEDIA (3)             4868 ± 65        4985 ± 61      +117      179  ruido
+v3 es mejor contra 2 rivales, peor contra 1 y no se distingue contra 0.
+
+== turnos por vida: v3 frente a v0 (menos es mejor) ==
+rival                        v0               v3         D   2·ET_D
+Basico                 800 ± 72         469 ± 39      -331      164  mejor
+Intermedio            3829 ± 37        1708 ± 73     -2121      164  mejor
+Avanzado              2819 ± 75        2917 ± 71       +98      208  ruido
+------------------------------------------------------------------------
+MEDIA (3)             2483 ± 37        1698 ± 36      -785      104  mejor
+v3 es mejor contra 2 rivales, peor contra 0 y no se distingue contra 1.
+
+== fantasmas comidos: v3 frente a v0 (menos es mejor) ==
+rival                        v0               v3         D   2·ET_D
+Basico              2,71 ± 0,11      1,95 ± 0,09     -0,76     0,27  mejor
+Intermedio          1,07 ± 0,09      4,40 ± 0,17     +3,33     0,39  peor
+Avanzado           14,34 ± 0,25     10,84 ± 0,18     -3,51     0,61  mejor
+------------------------------------------------------------------------
+MEDIA (3)           6,04 ± 0,09      5,73 ± 0,09     -0,31     0,26  mejor
+v3 es mejor contra 2 rivales, peor contra 1 y no se distingue contra 0.
+
+Como se esperaba, el cambio no ha mejorado ni empeorado, simplemente ha resultado en ruido.
+
+Misión: *Aliados cerca de verdad*
+Se ha cambiado la variable amigosCercar por distAliado, ya que contar aliados libres a menos de 200 nodos, que era lo que hacía distAliado, activaba el término *varios* prácticamente siempre que quedaba otro fantasma fuera de la cárcel, haciendo que la acción *cerco* ganara por encima de los roles por defecto incluso con el aliado al otro lado del laberinto. Con esta nueva variable, se ha creado una nueva versión de la lógica difusa que implemente un criterio de distancias de tal forma que se clasifiquen según la siguiente lógica:
+- *cerca* (0, 1) (35, 1) (60, 0): Hasta 35 pasos (1–2 pasillos de distancia) el aliado está en posición real de cerrar una salida mientras tú te aproximas (distPacman IS media); entre 35 y 60 pasos pierde pertenencia de forma progresiva.
+
+- *media* trian 45 95 145: Está en el mismo sector del mapa (45–145 pasos), pero demasiado lejos para cerrar una pinza inmediata en este turno.
+
+- *lejos* (120, 0) (160, 1) (300, 1): A partir de 120–160 pasos (o sin aliados libres disponibles) no hay coordinación posible
+
+Una vez se ha implementado dicha lógica, se ha creado una nueva clase Input que sea capaz de leer esa información, y al realizar las pruebas han dado estos resultados:
+
+BIEN  R1: comestible y pacman en panico            gana huir_seguro       (esperaba huir_seguro)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=8,7 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R1:1,00
+BIEN  R2: comestible y pacman a dist media         gana huir_disperso     (esperaba huir_disperso)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=8,7 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R2:1,00
+BIEN  R3: poco comestible y pacman lejos           gana perseguir         (esperaba perseguir)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=8,7
+      reglas:  R3:1,00
+BIEN  R4: mucho comestible y pacman lejos          gana huir_disperso     (esperaba huir_disperso)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=8,7 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R4:1,00
+BIEN  R5: pacman pegada a PP sin ventaja           gana huir_seguro       (esperaba huir_seguro)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=8,7 interceptar_cruce=0,0 perseguir=1,3
+      reglas:  R5:1,00 R9:1,00
+BIEN  R6: pacman cerca de PP con ventaja           gana cortar_pp         (esperaba cortar_pp)
+      salidas: cerco=0,0 cortar_pp=8,7 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=1,3
+      reglas:  R6:1,00 R9:1,00
+BIEN  R7: pocas pills y cero PP                    gana perseguir         (esperaba perseguir)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=1,3 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=8,7
+      reglas:  R7:1,00 R11:1,00
+BIEN  R8: dist media y aliado cerca -> cerco       gana cerco             (esperaba cerco)
+      salidas: cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0
+      reglas:  R8:0,86 R10:1,00
+BIEN  R9: primero en ranking                       gana perseguir         (esperaba perseguir)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=1,3
+      reglas:  R9:1,00
+BIEN  R10: segundo en ranking                      gana interceptar_cruce (esperaba interceptar_cruce)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0
+      reglas:  R10:1,00
+BIEN  R11: tercero en ranking                      gana emboscar          (esperaba emboscar)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=1,3 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R11:1,00
+BIEN  R12: cuarto en ranking y quedan PP           gana guardia_pp        (esperaba guardia_pp)
+      salidas: cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=1,3 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R12:1,00
+BIEN  R13: cuarto en ranking y cero PP             gana cerco             (esperaba cerco)
+      salidas: cerco=1,3 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=0,0 perseguir=0,0
+      reglas:  R13:1,00
+
+distAliado  salidas -> gana
+         0  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        10  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        20  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        30  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        40  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        50  cerco=5,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> cerco
+        60  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+        70  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+        80  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+        90  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       100  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       110  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       120  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       130  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       140  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+       150  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
+
+Todos los casos bien.
