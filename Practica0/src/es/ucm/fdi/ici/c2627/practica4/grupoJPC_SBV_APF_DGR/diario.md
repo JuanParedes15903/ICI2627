@@ -424,3 +424,198 @@ distAliado  salidas -> gana
        150  cerco=0,0 cortar_pp=0,0 emboscar=0,0 guardia_pp=0,0 huir_disperso=0,0 huir_seguro=0,0 interceptar_cruce=1,3 perseguir=0,0 -> interceptar_cruce
 
 Todos los casos bien.
+
+Misión: *Roles que cambian poco a poco*
+
+Se ha cambiado la variable ranking por difCercano, ya que ranking era un entero de 0 a 3 y el rol de cada fantasma saltaba de golpe: el fantasma que estaba a 20 pasos de Ms. Pac-Man y el que estaba a 21 tenían roles distintos sin nada en medio. Con la nueva variable, el rol sale de cuántos pasos más lejos de Ms. Pac-Man está el fantasma respecto al fantasma libre (y no comestible) más cercano a ella, con un 0 si el más cercano es él mismo (o si no hay otro libre) y un tope de 60. Se ha creado una nueva clase Input (GhostsInputv2) que calcula esa información, y los términos se solapan para que el rol cambie poco a poco:
+
+- elMasCercano: es el más cercano a Ms. Pac-Man, o va pegado a él (hasta unos 4 pasos de diferencia), y pierde pertenencia de forma progresiva hasta los 14.
+- cerca: va por detrás del más cercano, a una distancia intermedia, y puede cortarle el cruce a Ms. Pac-Man.
+- lejos: a partir de 22-40 pasos de diferencia queda muy atrás, y lo mejor que puede hacer es emboscar.
+
+Con esto, las reglas de los roles pasan a depender de esta variable: elMasCercano activa perseguir, cerca activa interceptar_cruce y lejos activa emboscar. 
+
+En ProbarBorrosoFantasma ha salido el siguiente resultado:
+
+==================== GhostsRolesFuzzyv5.fcl ====================
+-- emergencias (las mismas que en v4)
+BIEN  comestible y pacman en panico                  gana huir_seguro        (esperaba huir_seguro)
+      salidas: huir_seguro=8,663
+      reglas:  R1:1,00
+BIEN  comestible y pacman a dist media               gana huir_disperso      (esperaba huir_disperso)
+      salidas: huir_disperso=8,663
+      reglas:  R2:1,00
+BIEN  poco comestible y pacman lejos                 gana perseguir          (esperaba perseguir)
+      salidas: perseguir=8,663
+      reglas:  R3:1,00
+BIEN  mucho comestible y pacman lejos                gana huir_disperso      (esperaba huir_disperso)
+      salidas: huir_disperso=8,663
+      reglas:  R4:1,00
+BIEN  pacman pegada a PP sin ventaja                 gana huir_seguro        (esperaba huir_seguro)
+      salidas: huir_seguro=8,663 interceptar_cruce=2,651
+      reglas:  R5:1,00 R10:0,88
+BIEN  pacman cerca de PP con ventaja                 gana cortar_pp          (esperaba cortar_pp)
+      salidas: cortar_pp=8,663 interceptar_cruce=2,651
+      reglas:  R6:1,00 R10:0,88
+BIEN  ventaja pero PP lejos: manda el rol            gana perseguir          (esperaba perseguir)
+      salidas: perseguir=2,670
+      reglas:  R9:1,00
+BIEN  pocas pills y cero PP (aunque lejos)           gana perseguir          (esperaba perseguir)
+      salidas: emboscar=2,670 perseguir=8,663
+      reglas:  R7:1,00 R11:1,00
+-- cerco (nivel algo) frente a los roles
+BIEN  dist media y aliado a 20: cerco                gana cerco              (esperaba cerco)
+      salidas: cerco=5,000 interceptar_cruce=2,651
+      reglas:  R8:1,00 R10:0,88
+BIEN  aliado a 95: ya no cierra cerco                gana interceptar_cruce  (esperaba interceptar_cruce)
+      salidas: interceptar_cruce=2,651
+      reglas:  R10:0,88
+BIEN  aliado a 250: manda el rol                     gana interceptar_cruce  (esperaba interceptar_cruce)
+      salidas: interceptar_cruce=2,651
+      reglas:  R10:0,88
+-- roles por difCercano (libre, no comestible)
+BIEN  soy el más cercano (0)                         gana perseguir          (esperaba perseguir)
+      salidas: perseguir=2,670
+      reglas:  R9:1,00
+BIEN  a 20 pasos, el más cercano                     gana perseguir          (esperaba perseguir)
+      salidas: perseguir=2,670
+      reglas:  R9:1,00
+BIEN  a 21 pasos, el más cercano a 20 (1)            gana perseguir          (esperaba perseguir)
+      salidas: perseguir=2,670
+      reglas:  R9:1,00
+BIEN  5 pasos más lejos                              gana perseguir          (esperaba perseguir)
+      salidas: perseguir=2,658
+      reglas:  R9:0,90
+BIEN  8 pasos más lejos                              gana perseguir          (esperaba perseguir)
+      salidas: interceptar_cruce=2,164 perseguir=2,517
+      reglas:  R9:0,60 R10:0,17
+BIEN  12 pasos más lejos                             gana interceptar_cruce  (esperaba interceptar_cruce)
+      salidas: interceptar_cruce=2,447 perseguir=2,195
+      reglas:  R9:0,20 R10:0,50
+BIEN  18 pasos más lejos                             gana interceptar_cruce  (esperaba interceptar_cruce)
+      salidas: interceptar_cruce=2,670
+      reglas:  R10:1,00
+BIEN  25 pasos más lejos                             gana interceptar_cruce  (esperaba interceptar_cruce)
+      salidas: emboscar=2,164 interceptar_cruce=2,492
+      reglas:  R10:0,56 R11:0,17
+BIEN  30 pasos más lejos                             gana emboscar           (esperaba emboscar)
+      salidas: emboscar=2,405 interceptar_cruce=2,241
+      reglas:  R10:0,25 R11:0,44
+BIEN  45 pasos más lejos                             gana emboscar           (esperaba emboscar)
+      salidas: emboscar=2,670
+      reglas:  R11:1,00
+BIEN  60 pasos más lejos (tope)                      gana emboscar           (esperaba emboscar)
+      salidas: emboscar=2,670
+      reglas:  R11:1,00
+BIEN  continuidad de roles 0..60: 2 cambios de ganador: perseguir→interceptar_cruce en 11; interceptar_cruce→emboscar en 29;
+
+difCercano (libre)  salidas → gana
+    0   perseguir=2,670 → perseguir
+    5   perseguir=2,658 → perseguir
+   10   interceptar_cruce=2,314 perseguir=2,369 → perseguir
+   15   interceptar_cruce=2,603 → interceptar_cruce
+   20   interceptar_cruce=2,651 → interceptar_cruce
+   25   emboscar=2,164 interceptar_cruce=2,492 → interceptar_cruce
+   30   emboscar=2,405 interceptar_cruce=2,241 → emboscar
+   35   emboscar=2,589 → emboscar
+   40   emboscar=2,670 → emboscar
+   45   emboscar=2,670 → emboscar
+   50   emboscar=2,670 → emboscar
+   55   emboscar=2,670 → emboscar
+   60   emboscar=2,670 → emboscar
+
+distAliado (dist media, libre, difCercano=20)  salidas → gana
+    0   cerco=5,000 interceptar_cruce=2,651 → cerco
+   10   cerco=5,000 interceptar_cruce=2,651 → cerco
+   20   cerco=5,000 interceptar_cruce=2,651 → cerco
+   30   cerco=5,000 interceptar_cruce=2,651 → cerco
+   40   cerco=5,000 interceptar_cruce=2,651 → cerco
+   50   cerco=5,000 interceptar_cruce=2,651 → cerco
+   60   interceptar_cruce=2,651 → interceptar_cruce
+   70   interceptar_cruce=2,651 → interceptar_cruce
+   80   interceptar_cruce=2,651 → interceptar_cruce
+   90   interceptar_cruce=2,651 → interceptar_cruce
+  100   interceptar_cruce=2,651 → interceptar_cruce
+  110   interceptar_cruce=2,651 → interceptar_cruce
+  120   interceptar_cruce=2,651 → interceptar_cruce
+  130   interceptar_cruce=2,651 → interceptar_cruce
+  140   interceptar_cruce=2,651 → interceptar_cruce
+  150   interceptar_cruce=2,651 → interceptar_cruce
+
+Todos los casos bien en GhostsRolesFuzzyv5.fcl.
+
+Y probando 50 partidas se ha tenido el siguiente resultado en las trazas:
+
+[FANTASMAS] 194765 turnos. Turnos en que se activa cada regla:
+   107216  RULE 1
+    63472  RULE 2
+   107216  RULE 3
+    65974  RULE 4
+    63472  RULE 5
+    41801  RULE 6
+     2365  RULE 7
+     2167  RULE 8
+    19858  RULE 9
+     4016  RULE 10
+    25020  RULE 11
+      474  RULE 12
+    41946  RULE 13
+   141340  RULE 14
+   101100  RULE 15
+      235  RULE 16
+    34495  RULE 17
+     8269  RULE 18
+   166415  RULE 19
+      559  RULE 20
+   194034  RULE 21
+      731  RULE 22
+    14948  RULE 23
+   179734  RULE 24
+    16753  RULE 25
+   177639  RULE 26
+     6310  RULE 27
+     2311  RULE 28
+     2311  RULE 29
+     2311  RULE 30
+   192454  RULE 31
+[FANTASMAS] Veces que gana cada acción:
+    14820  CazarEnCadena
+      199  EsperarPastillaDePoderHastaCombo
+    95969  HuirDelFantasmaMasCercano
+      544  HuirHaciaPastillaDePoder
+    10045  InterceptarFantasmaComestible
+     7805  IrAPorPastillaDePoder
+     2310  MuerteSegura
+    47584  PastillaMasCercana
+    15489  PerseguirFantasmaComestibleMasCercano
+    
+Las comparaciones se hacen con 300 partidas por rival.
+
+== puntos: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico                2112 ± 52        2044 ± 55       -68      151  ruido
+Intermedio           4477 ± 114       4062 ± 117      -415      327  mejor
+Avanzado             7860 ± 103       7712 ± 106      -148      296  ruido
+------------------------------------------------------------------------
+MEDIA (3)             4817 ± 54        4606 ± 56      -211      156  mejor
+v5 es mejor contra 1 rivales, peor contra 0 y no se distingue contra 2.
+
+== turnos por vida: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico                 521 ± 41         758 ± 63      +237      150  peor
+Intermedio            1636 ± 72        2043 ± 82      +407      218  peor
+Avanzado              2798 ± 76        2832 ± 73       +34      211  ruido
+------------------------------------------------------------------------
+MEDIA (3)             1652 ± 38        1878 ± 42      +226      113  peor
+v5 es mejor contra 0 rivales, peor contra 2 y no se distingue contra 1.
+
+== fantasmas comidos: v5 frente a v4 (menos es mejor) ==
+rival                        v4               v5         D   2·ET_D
+Basico              1,91 ± 0,09      1,84 ± 0,09     -0,07     0,25  ruido
+Intermedio          4,47 ± 0,16      3,95 ± 0,15     -0,52     0,44  mejor
+Avanzado            9,79 ± 0,15      9,67 ± 0,15     -0,12     0,42  ruido
+------------------------------------------------------------------------
+MEDIA (3)           5,39 ± 0,08      5,15 ± 0,08     -0,24     0,23  mejor
+v5 es mejor contra 1 rivales, peor contra 0 y no se distingue contra 2.
+
+Por lo que se aprecia en los resultados, entre versiones no hay cambios notables y en la mayor parte es ruido, pero parece que la v5 tarda más en quitarle vidas a pacman.
